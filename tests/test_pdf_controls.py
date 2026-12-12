@@ -8,7 +8,7 @@ from unittest.mock import patch
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import NameObject,DecodedStreamObject
 from demo import fixture
-from jobkit import render
+from shortlist import render
 
 class PDFNegativeControls(unittest.TestCase):
     @classmethod

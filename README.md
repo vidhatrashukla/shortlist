@@ -20,7 +20,7 @@ Ask your coding assistant to read [SKILL.md](SKILL.md). Keep your personal works
 Try the synthetic example in a new folder:
 
 ```sh
-uv run --frozen scripts/demo.py ../job-applications-demo
+uv run --frozen scripts/demo.py ../shortlist-demo
 ```
 
 The demo uses a fake form and canned review. It does not contact employers.

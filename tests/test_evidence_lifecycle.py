@@ -9,17 +9,17 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from demo import fixture
-from jobkit.common import Blocked, canonical, now
-from jobkit.content import checks
-from jobkit.discovery import normalize
-from jobkit.store import Store
-from jobkit.workflow import Workflow
+from shortlist.common import Blocked, canonical, now
+from shortlist.content import checks
+from shortlist.discovery import normalize
+from shortlist.store import Store
+from shortlist.workflow import Workflow
 
 
 class EvidenceLifecycleTests(unittest.TestCase):
     def setUp(self):
         # Retain scratch workspaces for diagnosis; never touch a live application.
-        self.root = Path(tempfile.mkdtemp(prefix='jobkit-evidence-test-'))
+        self.root = Path(tempfile.mkdtemp(prefix='shortlist-evidence-test-'))
         Store.init(self.root, 'sandbox', telemetry=False)
         self.w = Workflow(self.root)
         self.original_profile = fixture('profile')

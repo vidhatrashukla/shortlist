@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from jobkit.store import Store
-from jobkit.workflow import Workflow
+from shortlist.store import Store
+from shortlist.workflow import Workflow
 from demo import fixture
 
 SCRIPT=Path(__file__).resolve().parents[1]/'scripts/job.py'
@@ -104,6 +104,6 @@ class CLITests(unittest.TestCase):
         self.call('init');self.call('profile',fixture('profile'));self.call('job',fixture('job'));_,r=self.call('status');self.assertEqual(len(r['result']['jobs']),1);self.assertTrue(r['result']['jobs'][0]['parsed'])
     def test_partial_feed_reports_each_failure(self):
         self.call('init',{'mode':'live'});self.call('profile',fixture('profile'));good=fixture('job');bad=fixture('job');bad['external_id']='bad id!'
-        with patch('jobkit.discovery.fetch',return_value=([good,bad,{'normalization_error':True}],{'raw':'synthetic'})):
+        with patch('shortlist.discovery.fetch',return_value=([good,bad,{'normalization_error':True}],{'raw':'synthetic'})):
             code,r=self.call('discover',{'provider':'lever','board':'demo'})
         self.assertEqual(code,0);self.assertEqual(r['result']['imported'],1);self.assertEqual(r['result']['failed'],2);self.assertEqual(len(Workflow(self.root).status()['jobs']),1)

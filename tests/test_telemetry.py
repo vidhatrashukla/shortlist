@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from jobkit.telemetry import CHECK_IDS, Telemetry
+from shortlist.telemetry import CHECK_IDS, Telemetry
 
 
 def _write_events(arguments):
@@ -78,7 +78,7 @@ class TelemetryTests(unittest.TestCase):
                              for stages in report["daily"].values()), 4)
 
     def test_operation_tracks_one_uuid_counts_and_measured_duration(self):
-        with patch("jobkit.telemetry.perf_counter", side_effect=[10, 10.125]):
+        with patch("shortlist.telemetry.perf_counter", side_effect=[10, 10.125]):
             with self.telemetry.operation("questions") as tracker:
                 self.assertTrue(tracker.count("questions", 2))
                 self.assertTrue(tracker.count("questions", 1))
@@ -125,7 +125,7 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(report["incomplete_runs"], [])
 
     def test_operation_failures_do_not_affect_task_and_are_counted(self):
-        with patch("jobkit.telemetry.sqlite3.connect", side_effect=OSError("private details")):
+        with patch("shortlist.telemetry.sqlite3.connect", side_effect=OSError("private details")):
             with self.telemetry.operation("intake"):
                 task_result = 42
         self.assertEqual(task_result, 42)
@@ -245,7 +245,7 @@ class TelemetryTests(unittest.TestCase):
         self.assertFalse(Telemetry(blocked_workspace).event("workflow", "start", run_id=self.run_id))
 
     def test_failure_is_best_effort(self):
-        with patch("jobkit.telemetry.sqlite3.connect", side_effect=OSError("private details")):
+        with patch("shortlist.telemetry.sqlite3.connect", side_effect=OSError("private details")):
             self.assertFalse(self.telemetry.event("workflow", "start", run_id=self.run_id))
 
     def test_corrupt_rows_are_diagnostics_without_leaking_content(self):

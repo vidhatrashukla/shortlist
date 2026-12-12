@@ -2,11 +2,11 @@
 import argparse
 import json
 from pathlib import Path
-from jobkit.store import Store
-from jobkit.workflow import Workflow
-from jobkit.sandbox import submit_fixture
-from jobkit.models import REVIEW
-from jobkit.common import write_json, require
+from shortlist.store import Store
+from shortlist.workflow import Workflow
+from shortlist.sandbox import submit_fixture
+from shortlist.models import REVIEW
+from shortlist.common import write_json, require
 
 ROOT=Path(__file__).resolve().parents[1]
 def fixture(name): return json.loads((ROOT/'fixtures'/f'{name}.json').read_text())

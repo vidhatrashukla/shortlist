@@ -316,7 +316,7 @@ class Workflow:
         write_json(out/'change-record.json',record); write_json(out/'content-report.json',result)
         write_json(out/'draft.json',draft); write_json(out/'form.json',form)
         value={'job_key':key,'bank_hash':bh,'job_hash':jh,'draft':draft,'form':form,'content_report':result,'pdf_report':pdf,
-               'artifact_dir':revision,'files':{f.name:filehash(f) for f in out.iterdir()},'template_hash':digest({'css':filehash(ROOT/'assets/resume.css'),'font':filehash(ROOT/'assets/NotoSans.ttf'),'bold_font':filehash(ROOT/'assets/NotoSans-Bold.ttf'),'renderer':filehash(ROOT/'scripts/jobkit/render.py')}),'schema_version':1}
+               'artifact_dir':revision,'files':{f.name:filehash(f) for f in out.iterdir()},'template_hash':digest({'css':filehash(ROOT/'assets/resume.css'),'font':filehash(ROOT/'assets/NotoSans.ttf'),'bold_font':filehash(ROOT/'assets/NotoSans-Bold.ttf'),'renderer':filehash(ROOT/'scripts/shortlist/render.py')}),'schema_version':1}
         ph=self.s.put('package',value)
         with self.s.connect() as c:
             c.execute('BEGIN IMMEDIATE')

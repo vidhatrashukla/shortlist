@@ -9,7 +9,7 @@ COPY tests tests
 COPY fixtures fixtures
 COPY assets assets
 COPY runtime/entry.py runtime/entry.py
-ENV PYTHONPATH=/opt/skill/scripts HOME=/tmp/jobkit-home
+ENV PYTHONPATH=/opt/skill/scripts HOME=/tmp/shortlist-home
 USER pwuser
 ENTRYPOINT ["/opt/skill/.venv/bin/python", "/opt/skill/runtime/entry.py"]
 CMD ["test"]

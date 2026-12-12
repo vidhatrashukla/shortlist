@@ -1,5 +1,5 @@
 ---
-name: local-job-applications
+name: local-shortlist
 description: "Run a local, evidence-based job application workflow: build a person knowledge bank, discover and assess roles, tailor and evaluate resumes, ask focused evidence gaps, and submit only with approval for the exact application. Uses bundled scripts and a private workspace; no hosted service or separate model API required."
 ---
 

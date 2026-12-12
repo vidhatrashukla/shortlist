@@ -8,10 +8,10 @@ import tempfile
 import time
 import uuid
 from pathlib import Path
-from jobkit.common import Blocked, canonical, require
-from jobkit.store import Store
-from jobkit.workflow import Workflow
-from jobkit.telemetry import Telemetry
+from shortlist.common import Blocked, canonical, require
+from shortlist.store import Store
+from shortlist.workflow import Workflow
+from shortlist.telemetry import Telemetry
 
 STAGE={'bank':'intake','response':'questions','profile-correct':'intake','reconcile':'submission','base':'intake','init':'intake','profile':'intake','job':'discovery','discover':'discovery','task':'tailoring','question':'questions','answer':'questions','prepare':'tailoring','review':'content_gate','approve':'approval','begin':'submission','finish':'submission','sandbox-submit':'submission','export-bank':'intake','status':'workflow','telemetry':'workflow','schema':'workflow'}
 
@@ -47,7 +47,7 @@ def main():
         if a=='init': result={'initialized':True,'mode':s.config('mode')}
         elif a=='base': result=w.set_base(payload['job_key'],payload['package_hash'])
         elif a=='profile-correct':
-            from jobkit.models import validate
+            from shortlist.models import validate
             validate('correction',payload['correction'])
             result=w.profile(payload['profile'],payload['correction'])
         elif a=='reconcile': result=w.reconcile(payload['job_key'],payload['attempt_id'],payload['evidence'],payload['source_reference'])
@@ -67,11 +67,11 @@ def main():
             result=w.begin(payload['job_key'],payload['package_hash'],payload['observed_form'],payload['job_open'],payload['observed_at'])
         elif a=='finish': result=w.finish(payload['job_key'],payload['attempt_id'],payload['outcome'],payload['evidence'])
         elif a=='sandbox-submit':
-            from jobkit.sandbox import submit_fixture
+            from shortlist.sandbox import submit_fixture
             result=submit_fixture(w,payload['job_key'],payload.get('lose_receipt',False))
         elif a=='discover':
             require(s.config('mode')=='live','unsupported','Sandbox discovery uses saved feed fixtures; no network')
-            from jobkit.discovery import fetch
+            from shortlist.discovery import fetch
             jobs,raw=fetch(payload['provider'],payload['board']); raw_hash=s.put('feed',raw)
             imported=[]
             for index,j in enumerate(jobs):
@@ -81,7 +81,7 @@ def main():
         elif a=='export-bank': result={'markdown':w.export_bank()}
         elif a=='status': result=w.status()
         elif a=='schema':
-            from jobkit.models import SCHEMAS
+            from shortlist.models import SCHEMAS
             result=SCHEMAS
         elif a=='telemetry':
             if 'enabled' in payload:

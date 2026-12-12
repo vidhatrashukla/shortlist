@@ -25,7 +25,7 @@ def fetch(provider,board):
     require(bool(re.fullmatch(r'[A-Za-z0-9_-]{1,80}',board)),'validation','Invalid board identifier')
     urls={'lever':f'https://api.lever.co/v0/postings/{board}?mode=json','ashby':f'https://api.ashbyhq.com/posting-api/job-board/{board}'}
     require(provider in urls,'unsupported','Use manual import for this source')
-    req=urllib.request.Request(urls[provider],headers={'User-Agent':'LocalJobApplications/0.1'})
+    req=urllib.request.Request(urls[provider],headers={'User-Agent':'Shortlist/0.1'})
     with urllib.request.urlopen(req,timeout=30) as response:
         data=response.read(5_000_001)
     require(len(data)<=5_000_000,'validation','Job feed exceeds size limit')

@@ -9,15 +9,15 @@ Keep the skill read-only during applications. Use a **different writable workspa
 The container image and Python dependencies are pinned. Build from this directory:
 
 ```sh
-docker build -f runtime/Dockerfile -t local-job-applications:0.1 .
-docker run --rm --network none local-job-applications:0.1 test
+docker build -f runtime/Dockerfile -t shortlist:0.1 .
+docker run --rm --network none shortlist:0.1 test
 ```
 
 Mount only the intended workspace, not your home, credentials or Docker socket:
 
 ```sh
 mkdir -p /absolute/private-workspace
-docker run --rm --network none -v /absolute/private-workspace:/workspace local-job-applications:0.1 job --workspace /workspace init
+docker run --rm --network none -v /absolute/private-workspace:/workspace shortlist:0.1 job --workspace /workspace init
 ```
 
 The container runs as an unprivileged user. Ensure the mounted workspace is writable by UID 1000 (or set `--user` to a compatible local UID and writable HOME for Chromium). Live feed discovery needs network; remove `--network none` only for that explicit read-only step. PDF rendering blocks requests even when the container has network. Browser form interaction happens in the host agent's authorized browser, outside the container.

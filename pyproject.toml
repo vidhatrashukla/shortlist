@@ -1,5 +1,5 @@
 [project]
-name = "local-job-applications"
+name = "shortlist"
 version = "0.1.0"
 description = "Local, agent-operated application skill with evidence and approval gates"
 requires-python = "==3.12.*"

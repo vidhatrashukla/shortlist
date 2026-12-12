@@ -5,14 +5,14 @@ from unittest.mock import patch
 from jsonschema import FormatChecker
 
 from demo import fixture
-from jobkit.common import Blocked
-from jobkit.models import validate
+from shortlist.common import Blocked
+from shortlist.models import validate
 
 
 class RetrievedAtTests(unittest.TestCase):
     def setUp(self):
         self.job = fixture('job')
-        clock = patch('jobkit.models.datetime', wraps=datetime)
+        clock = patch('shortlist.models.datetime', wraps=datetime)
         self.clock = clock.start()
         self.addCleanup(clock.stop)
         self.clock.now.return_value = datetime(2026, 12, 12, 12, tzinfo=timezone.utc)
@@ -21,7 +21,7 @@ class RetrievedAtTests(unittest.TestCase):
         for formats in (None, []):
             with self.subTest(timestamp=timestamp, formats=formats):
                 self.job['retrieved_at'] = timestamp
-                with patch('jobkit.models.FormatChecker', return_value=FormatChecker(formats=formats)):
+                with patch('shortlist.models.FormatChecker', return_value=FormatChecker(formats=formats)):
                     if accepted:
                         self.assertIs(validate('job', self.job), self.job)
                         self.assertEqual(self.job['retrieved_at'], timestamp)
