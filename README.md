@@ -43,6 +43,10 @@ PYTHONPATH=scripts uv run --frozen python -B -m unittest discover -s tests
 
 A pinned container setup is included in the [usage guide](references/usage.md#reference-container).
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and pull requests.
+
 ## License
 
 [MIT](LICENSE) for the code. Bundled fonts retain their [SIL Open Font License](assets/FONT-LICENSE.txt).
