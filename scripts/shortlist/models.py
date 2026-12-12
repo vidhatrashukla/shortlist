@@ -24,13 +24,23 @@ BULLET = obj({'claim_id':ID,'text':S,'lines':enum(1,2),'context_reason':S})
 MAPPING = obj({'requirement_id':ID,'coverage':enum('direct','adjacent','unknown','unmet'),'claim_ids':arr(ID),'rationale':S})
 SKILL = obj({'label':S,'claim_ids':arr(ID,1),'rationale':S})
 DRAFT = obj({'schema_version':{'const':1},'bank_hash':S,'job_hash':S,'summary':S,'summary_claim_ids':arr(ID,1),'bullets':arr(BULLET,1),'skills':arr(SKILL),'map':arr(MAPPING,1),'decisions':obj({k:S for k in ['selection','wording','order','skills','projects','summary','inherited_claims','leading_evidence']}),'answers':arr(obj({'question':S,'answer':S,'source_ids':arr(ID,1)})), 'author':S})
-FORM = obj({'destination':S,'account':S,'fields':arr(obj({'label':S,'value':{'type':'string','maxLength':20000}})),'consents':arr(obj({'label':S,'accepted':{'type':'boolean'}})),'attachment_sha256':S},optional=('attachment_sha256',))
+FIELD_VALUE = {'type':'string','maxLength':20000}
+CONSENTS = arr(obj({'label':S,'accepted':{'type':'boolean'}}))
+SHA256 = {'type':'string','pattern':'^[0-9a-f]{64}$'}
+FORM = obj({'destination':S,'account':S,'fields':arr(obj({'label':S,'value':FIELD_VALUE})),'consents':CONSENTS,'attachment_sha256':S},optional=('attachment_sha256',))
+GOOGLE_FIELD = obj({'id':S,'section':S,'label':S,'required':{'type':'boolean'},'type':enum('text','paragraph','multiple_choice','checkboxes','dropdown','date','time','linear_scale'),'value':{'anyOf':[FIELD_VALUE,arr(S)]},'options':arr(S)})
+GOOGLE_FORM = obj({'channel':{'const':'google_forms'},'destination':S,'form_id':ID,'account':{'anyOf':[S,{'type':'null'}]},'collects_email':enum('none','verified','entered'),'response_email':{'anyOf':[S,{'type':'null'}]},'fields':arr(GOOGLE_FIELD),'consents':CONSENTS,'resume_upload':{'anyOf':[obj({'question_id':S,'label':S}),{'type':'null'}]},'attachment_sha256':SHA256},optional=('attachment_sha256',))
+MAILBOX = {'type':'string','minLength':3,'maxLength':254,'pattern':r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,63}$"}
+MAIL_SUBJECT = {'type':'string','minLength':1,'maxLength':998,'pattern':r'^[^\x00-\x1f\x7f]+$'}
+EMAIL = obj({'channel':{'const':'email'},'destination':S,'account':MAILBOX,'to':arr(MAILBOX,1),'cc':arr(MAILBOX),'bcc':arr(MAILBOX),'reply_to':MAILBOX,'subject':MAIL_SUBJECT,'body':S,'attach_resume':{'type':'boolean'},'attachment_sha256':SHA256},optional=('attachment_sha256',))
+SUBMISSION = {'oneOf':[FORM,GOOGLE_FORM,EMAIL]}
+DUPLICATE_CHECK = obj({'manifest_hash':SHA256,'history_available':{'type':'boolean'},'equivalent_found':{'type':'boolean'},'checked_at':S,'evidence':S})
 REVIEW = obj({'package_hash':S,'reviewer':S,'mode':enum('independent_agent','human'),'verdict':enum('pass','fail','needs_input'),'criteria':obj({k:obj({'pass':{'type':'boolean'},'evidence':S}) for k in ['facts','ownership','chronology','metrics','fit','skills','projects','leading_evidence','answers','privacy','readability']}),'source_reference':S,'acknowledged_gaps':arr(ID)},optional=('acknowledged_gaps',))
 QUESTION = obj({'job_key':S,'requirement_id':ID,'capability':S,'question':S})
 CORRECTION = obj({'expected_bank_hash':S,'source_reference':S,'replace_ids':arr(S),'remove_ids':arr(S)},optional=('remove_ids',))
 ANSWER_CORRECTION = obj({'expected_bank_hash':S,'previous_response_hash':S,'source_reference':S,'retire_claim_ids':arr(ID)})
 RESPONSE = obj({'status':enum('yes','no','adjacent','unknown','skip'),'answer':S,'source_reference':S,'claim':{'anyOf':[CLAIM,{'type':'null'}]},'scope':S,'correction':ANSWER_CORRECTION},optional=('scope','correction'))
-SCHEMAS = {'profile':PROFILE,'job':JOB,'draft':DRAFT,'form':FORM,'review':REVIEW,'question':QUESTION,'response':RESPONSE,'correction':CORRECTION}
+SCHEMAS = {'profile':PROFILE,'job':JOB,'draft':DRAFT,'form':FORM,'google_form':GOOGLE_FORM,'email':EMAIL,'submission':SUBMISSION,'duplicate_check':DUPLICATE_CHECK,'review':REVIEW,'question':QUESTION,'response':RESPONSE,'correction':CORRECTION}
 
 RETRIEVED_AT = re.compile(
     r'[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]'
@@ -53,6 +63,11 @@ def _validate_retrieved_at(value):
         raise Blocked('validation', 'job: retrieved_at cannot be more than five minutes in the future')
 
 def validate(kind, value):
+    if kind == 'submission':
+        channel = value.get('channel') if isinstance(value, dict) else None
+        if channel not in (None, 'google_forms', 'email'):
+            raise Blocked('validation', 'submission: channel must be google_forms or email, or omitted for legacy forms')
+        kind = {None:'form', 'google_forms':'google_form', 'email':'email'}[channel]
     if kind == 'job' and isinstance(value, dict):
         _validate_retrieved_at(value.get('retrieved_at'))
     errors = sorted(Draft202012Validator(SCHEMAS[kind],format_checker=FormatChecker()).iter_errors(value),key=lambda e:str(e.path))

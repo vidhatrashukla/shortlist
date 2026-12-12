@@ -11,6 +11,8 @@ from .store import Store
 from .models import validate
 from .discovery import canonical_url, screen
 from .content import checks, packet
+from .delivery import (channel, validate_manifest, with_attachment, write_email, recent,
+                       validate_duplicate_check, email_fingerprint, handoff as delivery_handoff)
 
 TERMINAL={'attempting','submission_unknown','submitted_confirmed','submitted_user_reported'}
 
@@ -268,12 +270,11 @@ class Workflow:
     def prepare(self,key,draft,form=None):
         validate('draft',draft)
         missing_form=form is None
-        if not missing_form: validate('form',form)
+        if not missing_form: validate('submission',form)
         bh=self.s.head('profile'); jh=self.s.head('job:'+key)
         require((bh,jh)==(draft['bank_hash'],draft['job_hash']),'stale','Draft must use current bank and saved JD')
         job=self.s.get(jh); profile=self.s.get(bh)
         if missing_form: form={'destination':job['url'],'account':profile['email'],'fields':[],'consents':[]}
-        require(canonical_url(form['destination']) in {job['url'],*job['aliases']},'validation','Destination is not a saved application URL')
         with self.s.connect() as c:
             old=c.execute('SELECT * FROM applications WHERE job_key=?',(key,)).fetchone()
         require(not old or old['state'] not in TERMINAL,'duplicate','Existing submission/uncertain attempt must be reconciled first')
@@ -286,11 +287,7 @@ class Workflow:
             gate.result('pass' if result['pass'] else 'fail','success' if result['pass'] else 'validation')
         # Invalid structural references cannot be rendered. Content failures remain previewable.
         require(all(b['claim_id'] in {c['id'] for c in profile['claims']} for b in draft['bullets']),'validation','Unknown claim')
-        known={profile['name'],profile['email'],profile['location'],*profile['links']}
-        sourced={(a['question'],a['answer']) for a in draft['answers']}
-        require(form['account']==profile['email'],'validation','Account must match this person workspace')
-        require(len({f['label'] for f in form['fields']})==len(form['fields']),'validation','Duplicate form labels')
-        require(all(not f['value'] or f['value'] in known or (f['label'],f['value']) in sourced for f in form['fields']),'missing_evidence','Every non-contact form answer needs a sourced draft answer')
+        validate_manifest(form,profile,job,draft)
         from .render import build, ROOT
         revision=str(uuid.uuid4()); out=self.s.root/'artifacts'/revision
         with self.telemetry.operation('render'):
@@ -299,7 +296,8 @@ class Workflow:
             for code in pdf['errors']: gate.check(code,False)
             gate.count('failed_checks',len(pdf['errors']))
             gate.result('pass' if pdf['pass'] else 'fail','success' if pdf['pass'] else 'validation')
-        form=dict(form); form['attachment_sha256']=pdf['pdf_hash']
+        form=with_attachment(form,pdf['pdf_hash'])
+        if channel(form)=='email': write_email(form,out)
         selected={b['claim_id'] for b in draft['bullets']}
         oldtext='\n'.join(c['text'] for c in profile['claims'])
         newtext='\n'.join(b['text'] for b in draft['bullets'])
@@ -376,14 +374,17 @@ class Workflow:
         return {'state':'approved','package_hash':ph,'form_hash':approval['form_hash']}
 
     @instrument('submission')
-    def begin(self,key,ph,observed_form,job_open,observation_time):
-        validate('form',observed_form)
+    def begin(self,key,ph,observed_form,job_open,observation_time,duplicate_check=None):
+        validate('submission',observed_form)
         app,pkg=self.current(key,ph)
         require(app['state']=='approved','needs_human','Current package needs per-application approval')
         require(job_open is True,'stale','Live job availability must be checked')
-        at=datetime.fromisoformat(observation_time)
-        require(at.tzinfo is not None and timedelta(0)<=datetime.now(timezone.utc)-at<timedelta(minutes=15),'stale','Form/job observation must be recent')
+        require(recent(observation_time),'stale','Submission/job observation must be recent')
         require(digest(observed_form)==digest(pkg['form']),'stale','Observed form, account or consent differs from approved package')
+        is_email=channel(pkg['form'])=='email'
+        if is_email: validate_duplicate_check(pkg['form'],duplicate_check)
+        else: require(duplicate_check is None,'validation','Email history check is only valid for email')
+        fingerprint=email_fingerprint(pkg['form']) if is_email else None
         approval=json.loads(app['approval'])
         require(approval['package_hash']==ph,'stale','Approval does not match')
         attempt=str(uuid.uuid4())
@@ -392,11 +393,23 @@ class Workflow:
             heads=dict(c.execute('SELECT key,hash FROM heads'))
             require('pending_job:'+key not in heads,'stale','New source JD needs reconciliation')
             require(heads['profile']==pkg['bank_hash'] and heads['job:'+key]==pkg['job_hash'],'stale','Evidence changed during submit check')
+            if is_email:
+                reconciled = {json.loads(row[0])['attempt'] for row in c.execute("SELECT data FROM audit WHERE event='reconciled'")}
+                for row in c.execute("SELECT data FROM audit WHERE event='attempt_started'"):
+                    earlier=json.loads(row[0])
+                    if earlier.get('email_fingerprint')==fingerprint and earlier['attempt'] not in reconciled:
+                        previous_app=c.execute('SELECT state FROM applications WHERE job_key=?',(earlier['job_key'],)).fetchone()
+                        require(not previous_app or previous_app[0] not in TERMINAL,'duplicate','Equivalent email has an unresolved or submitted local attempt')
             changed=c.execute("UPDATE applications SET state='attempting',attempt=? WHERE job_key=? AND state='approved' AND package_hash=?",(attempt,key,ph)).rowcount
             require(changed==1,'duplicate','Concurrent attempt already started')
             previous=sum(json.loads(r[0]).get('job_key')==key for r in c.execute("SELECT data FROM audit WHERE event='attempt_started'"))
-            c.execute('INSERT INTO audit(at,event,data) VALUES (?,?,?)',(now(),'attempt_started',canonical({'job_key':key,'attempt':attempt,'package_hash':ph})))
-        return {'retry':previous>0,'attempt_id':attempt,'state':'attempting','action':'One submit action only. If uncertain, record unknown and reconcile; never retry automatically.'}
+            c.execute('INSERT INTO audit(at,event,data) VALUES (?,?,?)',(now(),'attempt_started',canonical({'job_key':key,'attempt':attempt,'package_hash':ph,**({'email_fingerprint':fingerprint,'duplicate_check':duplicate_check} if is_email else {})})))
+        return {'retry':previous>0,'attempt_id':attempt,'state':'attempting','channel':channel(pkg['form']),'action':'One send action only. If uncertain, record unknown and reconcile; never retry automatically.' if is_email else 'One submit action only. If uncertain, record unknown and reconcile; never retry automatically.'}
+
+    def handoff(self,key,ph):
+        app,pkg=self.current(key,ph)
+        require(app['state'] not in TERMINAL,'duplicate','Application is already submitted or uncertain')
+        return delivery_handoff(pkg,ph,self.s.root,app['state'])
 
     @instrument('submission')
     def finish(self,key,attempt,outcome,evidence):

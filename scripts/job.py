@@ -13,7 +13,11 @@ from shortlist.store import Store
 from shortlist.workflow import Workflow
 from shortlist.telemetry import Telemetry
 
-STAGE={'bank':'intake','response':'questions','profile-correct':'intake','reconcile':'submission','base':'intake','init':'intake','profile':'intake','job':'discovery','discover':'discovery','task':'tailoring','question':'questions','answer':'questions','prepare':'tailoring','review':'content_gate','approve':'approval','begin':'submission','finish':'submission','sandbox-submit':'submission','export-bank':'intake','status':'workflow','telemetry':'workflow','schema':'workflow'}
+STAGE={'handoff':'workflow','bank':'intake','response':'questions','profile-correct':'intake','reconcile':'submission','base':'intake','init':'intake','profile':'intake','job':'discovery','discover':'discovery','task':'tailoring','question':'questions','answer':'questions','prepare':'tailoring','review':'content_gate','approve':'approval','begin':'submission','finish':'submission','sandbox-submit':'submission','export-bank':'intake','status':'workflow','telemetry':'workflow','schema':'workflow'}
+
+def submission_arg(payload, current, legacy):
+    require(not (current in payload and legacy in payload), 'validation', 'Use only one submission argument')
+    return payload.get(current, payload.get(legacy))
 
 def write_output(output,path=None):
     text=json.dumps(output,indent=2,ensure_ascii=False)+'\n'
@@ -59,12 +63,13 @@ def main():
         elif a=='question': result=w.question(payload)
         elif a=='answer': result=w.answer(payload['question_id'],payload['response'])
         elif a=='prepare':
-            result=w.prepare(payload['job_key'],payload['draft'],payload.get('form'))
+            result=w.prepare(payload['job_key'],payload['draft'],submission_arg(payload,'submission','form'))
+        elif a=='handoff': result=w.handoff(payload['job_key'],payload['package_hash'])
         elif a=='review': result=w.review(payload['job_key'],payload['review'])
         elif a=='approve': result=w.approve(payload['job_key'],payload['package_hash'],payload['source_reference'])
         elif a=='begin':
             require(s.config('mode')=='live','unsupported','Real submission begin is disabled in sandbox; use sandbox-submit')
-            result=w.begin(payload['job_key'],payload['package_hash'],payload['observed_form'],payload['job_open'],payload['observed_at'])
+            result=w.begin(payload['job_key'],payload['package_hash'],submission_arg(payload,'observed_submission','observed_form'),payload['job_open'],payload['observed_at'],payload.get('duplicate_check'))
         elif a=='finish': result=w.finish(payload['job_key'],payload['attempt_id'],payload['outcome'],payload['evidence'])
         elif a=='sandbox-submit':
             from shortlist.sandbox import submit_fixture

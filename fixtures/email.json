@@ -1,0 +1,14 @@
+{
+  "channel": "email",
+  "destination": "https://jobs.example.test/pm-101",
+  "account": "alex@example.test",
+  "to": [
+    "careers@northstar.example.test"
+  ],
+  "cc": [],
+  "bcc": [],
+  "reply_to": "alex@example.test",
+  "subject": "Application: Product Manager",
+  "body": "I built scoped approval controls so operations teams could configure roles.",
+  "attach_resume": true
+}

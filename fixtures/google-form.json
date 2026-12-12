@@ -1,0 +1,41 @@
+{
+  "channel": "google_forms",
+  "destination": "https://docs.google.com/forms/d/e/synthetic-form/viewform",
+  "form_id": "synthetic-form",
+  "account": "alex@example.test",
+  "collects_email": "verified",
+  "response_email": "alex@example.test",
+  "fields": [
+    {
+      "id": "name",
+      "section": "About you",
+      "label": "Full name",
+      "type": "text",
+      "value": "Alex Example",
+      "options": [],
+      "required": true
+    },
+    {
+      "id": "notice",
+      "section": "Availability",
+      "label": "Notice period",
+      "type": "dropdown",
+      "value": "30 days",
+      "options": [
+        "30 days",
+        "60 days"
+      ],
+      "required": true
+    }
+  ],
+  "consents": [
+    {
+      "label": "Application processing consent",
+      "accepted": true
+    }
+  ],
+  "resume_upload": {
+    "question_id": "resume",
+    "label": "Resume"
+  }
+}

@@ -31,7 +31,8 @@ The demo uses a fake form and canned review. It does not contact employers.
 - Saves job snapshots, resume changes, answers and application status.
 - Checks resume content and PDF layout. Factual accuracy still needs review.
 - Records local timings and failures without putting personal content in telemetry.
-- Uses your assistant's browser for live forms. Login and CAPTCHA need you.
+- Fills Google Forms through your assistant's browser and prepares application emails for its existing email connector or browser. Each submit or send needs your approval.
+- Login and CAPTCHA need you. No email credentials are stored in the skill.
 
 [Usage and limits](references/usage.md) · [Review criteria](references/evidence.md) · [Submission](references/submission.md)
 
