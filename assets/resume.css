@@ -1,0 +1,12 @@
+@page { size: Letter; margin: 36pt; }
+* { box-sizing: border-box; }
+body { font-variant-ligatures: none; margin: 0; color: #111; font-family: Resume, sans-serif; font-size: 10pt; line-height: 1.28; }
+h1 { font-size: 21pt; line-height: 1.15; margin: 0 0 5pt; }
+h2 { font-size: 11pt; margin: 12pt 0 5pt; border-bottom: .6pt solid #333; padding-bottom: 3pt; }
+h3 { font-size: 10pt; margin: 6pt 0 3pt; }
+p { margin: 0 0 5pt; }
+.meta { font-size: 9pt; }
+a { color: #111; text-decoration: underline; }
+ul { padding-left: 13pt; margin: 0; }
+li { margin: 0 0 3pt; padding: 0; }
+section, li, h3 { break-inside: avoid; }

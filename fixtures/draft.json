@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "bank_hash": "REPLACE",
+  "job_hash": "REPLACE",
+  "summary": "Product manager building self-service workflows and scoped approval controls, with an interest in energy products.",
+  "summary_claim_ids": [
+    "exp1",
+    "exp2",
+    "project1"
+  ],
+  "bullets": [
+    {
+      "claim_id": "exp1",
+      "text": "Built self-service onboarding, reducing median review time by 30% for pilot suppliers in Q2 2025.",
+      "lines": 1,
+      "context_reason": "Complete claim fits one line."
+    },
+    {
+      "claim_id": "exp2",
+      "text": "Built scoped approval controls so operations teams could configure roles and route approvals within their business unit, removing routine access changes from the engineering queue.",
+      "lines": 2,
+      "context_reason": "Explains who configures access and the operational change."
+    },
+    {
+      "claim_id": "project1",
+      "text": "Built a prototype that converts energy data into explainable comparisons for household planning.",
+      "lines": 1,
+      "context_reason": "Complete claim fits one line."
+    },
+    {
+      "claim_id": "degree",
+      "text": "BSc Computer Science, Example University, May 2024.",
+      "lines": 1,
+      "context_reason": "Complete claim fits one line."
+    }
+  ],
+  "skills": [
+    {
+      "label": "Onboarding workflows",
+      "claim_ids": [
+        "exp1"
+      ],
+      "rationale": "Delivered self-service onboarding."
+    },
+    {
+      "label": "Access controls",
+      "claim_ids": [
+        "exp2"
+      ],
+      "rationale": "Scoped approval controls."
+    }
+  ],
+  "map": [
+    {
+      "requirement_id": "onboard",
+      "coverage": "direct",
+      "claim_ids": [
+        "exp1"
+      ],
+      "rationale": "Uses the confirmed scope of the corresponding synthetic achievement."
+    },
+    {
+      "requirement_id": "access",
+      "coverage": "direct",
+      "claim_ids": [
+        "exp2"
+      ],
+      "rationale": "Uses the confirmed scope of the corresponding synthetic achievement."
+    },
+    {
+      "requirement_id": "energy",
+      "coverage": "adjacent",
+      "claim_ids": [
+        "project1"
+      ],
+      "rationale": "Uses the confirmed scope of the corresponding synthetic achievement."
+    }
+  ],
+  "decisions": {
+    "selection": "Two complementary experience achievements plus relevant energy project and education.",
+    "wording": "Preserve exact confirmed wording and metric context.",
+    "order": "Onboarding first because it is a core responsibility.",
+    "skills": "Select onboarding and access controls with direct evidence.",
+    "projects": "Keep energy prototype as adjacent domain evidence; no production claim.",
+    "summary": "Lead with relevant workflows; energy interest supported by prototype.",
+    "inherited_claims": "All synthetic claims reconciled against supplied profile.",
+    "leading_evidence": "Onboarding gives action and outcome; approval controls explain user and capability."
+  },
+  "answers": [
+    {
+      "question": "Notice period",
+      "answer": "30 days",
+      "source_ids": [
+        "notice"
+      ]
+    }
+  ],
+  "author": "fixture-author"
+}

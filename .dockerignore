@@ -1,0 +1,25 @@
+**/.git
+# Runtime and caches
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.DS_Store
+
+# Credentials and local configuration
+**/.env
+**/.env.*
+!**/.env.example
+
+# Personal workspaces and generated application files
+**/workspace/
+**/workspaces/
+**/artifacts/
+**/telemetry/
+**/*.sqlite
+**/*.sqlite-*
+**/*.sqlite3
+**/*.sqlite3-*
+**/*.db
+**/*.db-*
+**/*.zip

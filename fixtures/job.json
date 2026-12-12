@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "provider": "fixture",
+  "board": "northstar",
+  "external_id": "pm-101",
+  "company": "Northstar Grid (Synthetic)",
+  "title": "Product Manager, Enterprise Workflows",
+  "location": "Example City",
+  "url": "https://jobs.example.test/pm-101",
+  "text": "Synthetic job: own onboarding and enterprise access workflows for an energy platform. Work with operations teams and clarify product requirements. Energy interest preferred.",
+  "retrieved_at": "2026-12-11T00:00:00+00:00",
+  "availability": "open",
+  "requirements": [
+    {
+      "id": "onboard",
+      "text": "Deliver self-service onboarding",
+      "priority": "must",
+      "tags": [
+        "onboarding"
+      ]
+    },
+    {
+      "id": "access",
+      "text": "Design enterprise access workflows",
+      "priority": "must",
+      "tags": [
+        "permissions"
+      ]
+    },
+    {
+      "id": "energy",
+      "text": "Interest in energy products",
+      "priority": "preferred",
+      "tags": [
+        "energy"
+      ]
+    }
+  ],
+  "aliases": []
+}

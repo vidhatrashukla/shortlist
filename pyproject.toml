@@ -1,0 +1,9 @@
+[project]
+name = "local-job-applications"
+version = "0.1.0"
+description = "Local, agent-operated application skill with evidence and approval gates"
+requires-python = "==3.12.*"
+dependencies = ["playwright==1.66.0", "pypdf==7.3.1", "jsonschema==4.26.0"]
+
+[tool.uv]
+package = false

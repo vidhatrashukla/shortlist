@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "name": "Alex Example",
+  "email": "alex@example.test",
+  "location": "Example City",
+  "links": [
+    "https://example.test/portfolio"
+  ],
+  "roles": [
+    {
+      "id": "pm",
+      "company": "Example Energy",
+      "title": "Product Manager",
+      "start": "2024-06-01",
+      "end": null
+    }
+  ],
+  "claims": [
+    {
+      "id": "exp1",
+      "role_id": "pm",
+      "kind": "experience",
+      "title": "Self-service operations",
+      "text": "Built self-service onboarding, reducing median review time by 30% for pilot suppliers in Q2 2025.",
+      "ownership": "Built",
+      "status": "delivered",
+      "source": {
+        "kind": "user_reported",
+        "reference": "synthetic-intake-001"
+      },
+      "tags": [
+        "onboarding",
+        "workflow"
+      ],
+      "metrics": [
+        {
+          "value": "30%",
+          "unit": "%",
+          "population": "pilot suppliers",
+          "period": "Q2 2025",
+          "qualifier": "median",
+          "kind": "outcome"
+        }
+      ],
+      "limitations": [
+        "Synthetic fixture; not a real person or result."
+      ],
+      "required": false
+    },
+    {
+      "id": "exp2",
+      "role_id": "pm",
+      "kind": "experience",
+      "title": "Approval controls",
+      "text": "Built scoped approval controls so operations teams could configure roles and route approvals within their business unit, removing routine access changes from the engineering queue.",
+      "ownership": "Built",
+      "status": "delivered",
+      "source": {
+        "kind": "user_reported",
+        "reference": "synthetic-intake-001"
+      },
+      "tags": [
+        "permissions",
+        "enterprise"
+      ],
+      "metrics": [],
+      "limitations": [
+        "Synthetic fixture; not a real person or result."
+      ],
+      "required": false
+    },
+    {
+      "id": "project1",
+      "role_id": null,
+      "kind": "project",
+      "title": "GridSketch",
+      "text": "Built a prototype that converts energy data into explainable comparisons for household planning.",
+      "ownership": "Built",
+      "status": "prototype",
+      "source": {
+        "kind": "user_reported",
+        "reference": "synthetic-intake-001"
+      },
+      "tags": [
+        "energy",
+        "discovery"
+      ],
+      "metrics": [],
+      "limitations": [
+        "Synthetic fixture; not a real person or result."
+      ],
+      "required": false
+    },
+    {
+      "id": "degree",
+      "role_id": null,
+      "kind": "education",
+      "title": "BSc Computer Science",
+      "text": "BSc Computer Science, Example University, May 2024.",
+      "ownership": "Built",
+      "status": "delivered",
+      "source": {
+        "kind": "user_reported",
+        "reference": "synthetic-intake-001"
+      },
+      "tags": [
+        "education"
+      ],
+      "metrics": [],
+      "limitations": [
+        "Synthetic fixture; not a real person or result."
+      ],
+      "required": false
+    }
+  ],
+  "answers": [
+    {
+      "id": "notice",
+      "question": "Notice period",
+      "answer": "30 days",
+      "scope": "global",
+      "source": {
+        "kind": "user_reported",
+        "reference": "synthetic-intake-001"
+      }
+    }
+  ],
+  "preferences": {
+    "keywords": [
+      "product",
+      "energy",
+      "workflow"
+    ],
+    "excluded_titles": [
+      "Product Analyst",
+      "Program Manager"
+    ],
+    "locations": [
+      "Example City",
+      "Remote"
+    ],
+    "excluded_companies": [],
+    "constraints": [
+      "Five-day workweek; do not infer unspecified working hours."
+    ]
+  }
+}

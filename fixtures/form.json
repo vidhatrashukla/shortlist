@@ -1,0 +1,28 @@
+{
+  "destination": "https://jobs.example.test/pm-101",
+  "account": "alex@example.test",
+  "fields": [
+    {
+      "label": "Full name",
+      "value": "Alex Example"
+    },
+    {
+      "label": "Email",
+      "value": "alex@example.test"
+    },
+    {
+      "label": "Notice period",
+      "value": "30 days"
+    }
+  ],
+  "consents": [
+    {
+      "label": "Application processing consent",
+      "accepted": true
+    },
+    {
+      "label": "Marketing messages",
+      "accepted": false
+    }
+  ]
+}
