@@ -1,4 +1,4 @@
-# Local job applications
+# Shortlist
 
 Find jobs, tailor resumes and track applications through your existing coding assistant.
 
@@ -9,8 +9,8 @@ Your experience and confirmed answers stay in a local knowledge bank. Each resum
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
 
 ```sh
-git clone https://github.com/vidhatrashukla/local-job-applications.git
-cd local-job-applications
+git clone https://github.com/vidhatrashukla/shortlist.git
+cd shortlist
 uv sync --frozen
 uv run --frozen playwright install chromium
 ```

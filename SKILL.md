@@ -3,7 +3,7 @@ name: local-job-applications
 description: "Run a local, evidence-based job application workflow: build a person knowledge bank, discover and assess roles, tailor and evaluate resumes, ask focused evidence gaps, and submit only with approval for the exact application. Uses bundled scripts and a private workspace; no hosted service or separate model API required."
 ---
 
-# Local job applications
+# Shortlist
 
 Use this package through the user's existing coding agent. Scripts own records, reproducible rendering, mechanical gates, deduplication and approval state. The agent owns interpretation, honest writing, focused questions and browser interaction. Everything persists in a separate local workspace; never place personal information in the installed skill or fixtures.
 
